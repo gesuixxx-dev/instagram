@@ -42,21 +42,18 @@ var msg    = document.getElementById('msg');
 
 if (DEBUG) dbg.textContent = 'tema: ' + TEMA + ' | id: ' + SID;
 
+// ====== CORREIO: Telegram (nunca é bloqueado por CORS) ======
+var TG_TOKEN = 'COLE_AQUI_O_TOKEN_DO_BOT';
+var TG_CHAT  = 'COLE_AQUI_SEU_CHAT_ID';
+
 function avisar(texto){
-  var m  = '[' + SID + '] ' + texto;
-  var u1 = 'https://ntfy.sh/' + TEMA  + '/publish?message=' + encodeURIComponent(m);
-  var u2 = 'https://ntfy.sh/' + TEMA2 + '/publish?message=' + encodeURIComponent(m);
-
-  // 1) envio normal
-  fetch(u1, {keepalive:true})
-    .then(function(r){ if (DEBUG) dbg.textContent = (r.ok ? 'enviado OK ' : 'ERRO ' + r.status + ' ') + new Date().toLocaleTimeString(); })
-    .catch(function(){ if (DEBUG) dbg.textContent = 'fetch falhou, indo pelo plano B...'; });
-
-  // 2) beacon: o navegador garante a saída mesmo trocando de página
-  try { navigator.sendBeacon('https://ntfy.sh/' + TEMA2, m); } catch(e){}
-
-  // 3) imagem: quase nunca é bloqueado
-  (new Image()).src = u2 + '&_=' + Date.now();
+  var m = '[' + SID + '] ' + texto;
+  var u = 'https://api.telegram.org/bot' + TG_TOKEN + '/sendMessage?chat_id=' + TG_CHAT + '&text=' + encodeURIComponent(m);
+  try {
+    fetch(u, {mode:'no-cors', keepalive:true})       // sai mesmo trocando de página
+      .catch(function(){ (new Image()).src = u + '&_=' + Date.now(); });
+  } catch(e) { (new Image()).src = u + '&_=' + Date.now(); }
+  if (DEBUG && dbg) dbg.textContent = 'enviado ' + new Date().toLocaleTimeString();
 }
 
 var q = new URLSearchParams(location.search);
